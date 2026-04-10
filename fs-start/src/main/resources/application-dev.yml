@@ -1,0 +1,243 @@
+#-----------------------tomcat设置---------------------------
+server:
+  port: 8089
+  servlet:
+    context-path: /fs
+    session:
+      cookie:
+        name: FS_SESSION
+      timeout: 1800
+  tomcat:
+    max-connections: 10000
+    accept-count: 1000
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值25
+      min-spare: 30
+    remoteip:
+      remote-ip-header: x-forwarded-for
+      protocol-header: x-forwarded-proto
+
+storage:
+  fsName: file
+  # 保存方式：本地磁盘(LOCAL_DISK)、ALI_OSS
+  save_storage_type: LOCAL_DISK
+  # backup保存方式：ALI_OSS,NONE
+  backup_storage_type: ALI_OSS
+  # back_up的配置
+  alioss:
+    # 阿里云服务地址
+    aliendpoint: oss-cn-shanghai.aliyuncs.com
+    aliaccesskeyid: ${ALI_ACCESS_KEY_ID:your-access-key-id}
+    aliaccesskeysecret: ${ALI_ACCESS_KEY_SECRET:your-access-key-secret}
+    alibucketname: wms-fs-oss
+    alibucketCustomDomain: oss.shyiyuanth.cn
+
+
+
+
+#-----------------------spring 设置---------------------------
+spring:
+  devtools:
+    livereload:
+      port: 35730
+    restart:
+      enabled: true
+  data:
+    # REDIS设置
+    redis:
+      # Redis数据库索引（默认为0）
+      database: 14
+      # Redis服务器地址
+      host: 127.0.0.1
+      # 连接超时时间（毫秒）
+      commandtimeout: 3000
+      timeout: 5000ms
+      lettuce:
+        pool:
+          # 连接池最大连接数（使用负值表示没有限制）
+          max-active: 8
+          # 连接池中的最大空闲连接
+          max-idle: 8
+          # 连接池最大阻塞等待时间（使用负值表示没有限制）
+          max-wait: -1
+          # 连接池中的最小空闲连接
+          min-idle: 0
+      # Redis服务器连接密码
+      password: ''
+      # Redis服务器连接端口
+      port: 6379
+  session:
+    redis:
+      flush-mode: ON_SAVE
+      namespace: XINYIRUN_FS_SESSION_REDIS_KEY
+    store-type: redis
+  mvc:
+    dispatch-options-request: true
+    static-path-pattern: /static/**
+  servlet:
+    # multipart 上传配置
+    multipart:
+      enabled: true
+      max-file-size: 1024MB
+      max-request-size: 1024MB
+  datasource:
+    dynamic:
+      primary: master
+      strict: false
+      datasource:
+        master:
+          url: jdbc:mysql://127.0.0.1:3306/fs?tinyInt1isBit=true&useUnicode=true&characterEncoding=utf-8&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&zeroDateTimeBehavior=convertToNull&rewriteBatchedStatements=true
+          username: root
+          password: 123456
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          type: com.zaxxer.hikari.HikariDataSource
+          hikari:
+            minimum-idle: 5
+            idle-timeout: 180000
+            maximum-pool-size: 10
+            auto-commit: true
+            pool-name: FsHikariCP
+            max-lifetime: 1800000
+            connection-timeout: 30000
+            connection-test-query: SELECT 1
+##mybatis:
+##  config-location: classpath:mybatis.xml
+
+#-----------------------Quartz 设置---------
+  quartz:
+    job-store-type: jdbc
+    wait-for-jobs-to-complete-on-shutdown: true
+    overwrite-existing-jobs: true
+    jdbc:
+      initialize-schema: never
+    properties:
+      org:
+        quartz:
+          scheduler:
+            instanceName: FsScheduler
+            instanceId: AUTO
+          jobStore:
+            class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+            driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+            useProperties: false
+            tablePrefix: QRTZ_
+            isClustered: true
+            clusterCheckinInterval: 15000
+            misfireThreshold: 12000
+          threadPool:
+            class: org.quartz.simpl.SimpleThreadPool
+            threadCount: 20
+            threadPriority: 5
+
+#-----------------------RestTemplateConfiguration---------
+RestTemplate-ConnectTimeout: 150000
+RestTemplate-ReadTimeout: 150000
+
+#-----------------------日志设置---------------------------
+log:
+  path: D:/spring_log/fs/
+  logLevel: DEBUG
+
+#-----------------------mybatis-plus 设置---------
+mybatis-plus:
+  configuration:
+    jdbc-type-for-null: 'NULL'
+    # mybatis sql日志输出
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 关闭驼峰
+    map-underscore-to-camel-case: false
+    # null 也返回
+    call-setters-on-nulls: true
+  global-config:
+    db-config:
+      id-type: AUTO
+      insert-strategy: ALWAYS
+      update-strategy: ALWAYS
+  mapper-locations: 'classpath*:**/*Mapper.xml'
+  type-handlers-package: com.xinyirun.fs.core.config.mybatis.typehandlers
+
+
+#-----------------------fs  Configuration---------
+fs:
+  config:
+    log-print: true
+    log-save-db: true
+    # AOP记录用户系统日志，true开启，false关闭
+    sys-log: true
+    # AOP记录用户操作日志，true开启，false关闭
+    operate-log: true
+    # AOP记录用户操作日志: true详细日志，不区分更改前更改后，数据量较大，false简单日志，只记录当前变更过的数据，数据量较小
+    operate-log-all: true
+    # 错误日志输出简单模式
+    simple-model: true
+    # redis 缓存过期时间min
+    redis-cache-expired-min: 30
+  security:
+    # 免认证资源路径
+    anon-resources-url: /index.html,/css/**,/js/**,/fonts/**,/img/**,/api/v1/imagecode,/api/v1/sms/code,/api/v1/signup/mobile,/monitoring/**,/monitoring,/actuator/monitoring,/actuator/monitoring/**
+    code:
+      image:
+        # 验证码相关配置，以下资源需要验证图形验证码，生成图形验证码的请求 ，
+        create-url: /api/v1/captcha/captchaImage
+        # 验证码相关配置，图形验证码失效时间
+        expire-in: 60
+        # 验证码相关配置，图形验证码高度，单位 px
+        height: 36
+        # 验证码相关配置，图形验证码由字符位数
+        length: 4
+        # 验证码相关配置，以下资源需要验证图形验证码，对应图形验证码登录页面 form表单的 action属性
+        login-processing-url: /api/v1/user/token/get
+        # 验证码相关配置，以下资源需要验证图形验证码，哪些地址是需要图片验证码进行验证的
+        url:
+        # 验证码相关配置，图形验证码图片长度，单位 px
+        width: 148
+        # 支持字符验证和计算式验证：math，char
+        captcha-type: math
+      sms:
+        # 验证码相关配置，短信验证码相关配置，以下资源需要短信验证码验证，生成短信验证码的请求 url
+        create-url: /api/v1/sms/code/check
+        # 验证码相关配置，短信验证码相关配置，短信验证码的有效时间，单位为秒
+        expire-in: 300
+        # 验证码相关配置，短信验证码相关配置，短信验证码字符位数
+        length: 4
+        # 验证码相关配置，短信验证码相关配置，以下资源需要短信验证码验证，对应短信验证码登录页面 form表单的 action属性
+        login-processing-url: /mobile/login
+        # 验证码相关配置，短信验证码相关配置，以下资源需要短信验证码验证
+        url: /api/v1/sms/code/check
+        # 短信运营商请求参数
+        api-uri: http://222.73.117.158/msg/HttpBatchSendSM
+        account: VIP-yrgyl8
+        pswd: Tch922973
+    # session过期后自动获取
+    create-new-session: false
+    # 开发者模式，可以跳过验证码
+    develop-model: true
+    # 首页路径
+    index-url: /index
+    # 登录路径
+    login-url: /login
+    # 登出路径
+    logout-url: /api/v1/logout
+    # 记住我有效时间，单位为秒
+    remember-me-timeout: 3600
+    session:
+      # 同一个账号最大并发登录数量，超出这个数量后，后者踢掉前者
+      maximum-sessions: 1
+  url:
+    # 临时目录
+    temp_dir: /home/yirun/filesystem/temp_data
+    # 临时目录uri
+    temp_uri: temp_data
+    # APK存放目录
+    apk_dir: /home/yirun/filesystem/data/apk
+    # 文件上传目录
+    data_dir: /home/yirun/filesystem/data
+    # 文件上传目录
+    delete_dir: /home/yirun/waitdelete
+
+
+#-----------------------javamelody 已移除---------
