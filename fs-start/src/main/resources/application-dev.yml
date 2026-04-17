@@ -86,6 +86,7 @@ spring:
       max-request-size: 1024MB
   datasource:
     dynamic:
+      p6spy: true
       primary: master
       strict: false
       datasource:
@@ -178,7 +179,7 @@ fs:
     redis-cache-expired-min: 30
   security:
     # 免认证资源路径
-    anon-resources-url: /index.html,/css/**,/js/**,/fonts/**,/img/**,/api/v1/imagecode,/api/v1/sms/code,/api/v1/signup/mobile,/monitoring/**,/monitoring,/actuator/monitoring,/actuator/monitoring/**
+    anon-resources-url: /,/index.html,/login,/s/**,/assets/**,/favicon.ico,/favicon.svg,/logo.svg,/svg/**,/fi/**,/css/**,/js/**,/fonts/**,/img/**,/api/v1/imagecode,/api/v1/sms/code,/api/v1/signup/mobile,/monitoring/**,/monitoring,/actuator/monitoring,/actuator/monitoring/**
     code:
       image:
         # 验证码相关配置，以下资源需要验证图形验证码，生成图形验证码的请求 ，
@@ -228,6 +229,9 @@ fs:
       # 同一个账号最大并发登录数量，超出这个数量后，后者踢掉前者
       maximum-sessions: 1
   url:
+    # 本地文件公网访问基础URL（用于构建上传响应中的 url/internal_url）
+    base-url: http://localhost:8089/fs/files
+    internal-base-url: http://localhost:8089/fs/files
     # 临时目录
     temp_dir: /home/yirun/filesystem/temp_data
     # 临时目录uri
@@ -238,6 +242,11 @@ fs:
     data_dir: /home/yirun/filesystem/data
     # 文件上传目录
     delete_dir: /home/yirun/waitdelete
+  # 分片上传临时目录
+  chunk:
+    temp-dir: D:/fs-chunks-temp
+  storage:
+    data-dir: D:/fs-data
 
 
 #-----------------------javamelody 已移除---------

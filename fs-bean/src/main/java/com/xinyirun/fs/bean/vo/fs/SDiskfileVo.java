@@ -1,87 +1,87 @@
 package com.xinyirun.fs.bean.vo.fs;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.alibaba.fastjson2.annotation.JSONField;
+import com.xinyirun.fs.bean.vo.common.condition.PageCondition;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.experimental.Accessors;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Schema(name = "文件管理", description = "文件管理")
-@EqualsAndHashCode(callSuper=false)
+@EqualsAndHashCode(callSuper = false)
 public class SDiskfileVo implements Serializable {
 
     private static final long serialVersionUID = -4556161673353080443L;
 
+    /** 数据库自增主键，不对外暴露 */
+    @JSONField(serialize = false)
     private Long id;
 
+    /** 文件UUID，前端 FileItem.id 对应此字段 */
+    @JSONField(name = "id", alternateNames = {"fileid"})
     private String fileid;
 
-    private Integer appid;
-
-    private String dfs_group_name;
-
-    private Integer download_num;
-
-    private String download_pwd;
-
-    private LocalDateTime expiration_date;
-
-    private String extra1;
-
-    private String extra2;
-
-    private String extra3;
-
-    private String extra4;
-
-    private String extra5;
-
+    @JSONField(name = "suffix", alternateNames = {"file_ext"})
     private String file_ext;
 
-    private String file_flag;
-
+    @JSONField(name = "fileName", alternateNames = {"file_name"})
     private String file_name;
 
+    @JSONField(name = "size", alternateNames = {"file_size"})
     private BigDecimal file_size;
 
-    private String file_url;
-
-    private String filesource;
-
-    private String form_id;
-
-    private String group_id;
-
-    private String group_name;
-
-    private String ispublic;
-
+    @JSONField(name = "updateTime", alternateNames = {"upload_date", "update_time"})
     private LocalDateTime upload_date;
 
-    private String upload_user;
+    @JSONField(name = "objectKey", alternateNames = {"object_key"})
+    private String object_key;
 
-    private String urlalioss;
+    @JSONField(name = "mimeType", alternateNames = {"mime_type"})
+    private String mime_type;
 
-    private String urlbfs;
+    @JSONField(name = "isDir", alternateNames = {"is_dir"})
+    private Boolean is_dir;
 
-    private String urlcfs;
+    @JSONField(name = "parentId", alternateNames = {"parent_id"})
+    private String parent_id;
 
-    private String urldisk;
+    @JSONField(name = "userId", alternateNames = {"user_id"})
+    private String user_id;
 
-    private String urlfastdfs;
+    @JSONField(name = "contentMd5", alternateNames = {"content_md5"})
+    private String content_md5;
 
-    private String urlmongodb;
+    @JSONField(name = "storagePlatformSettingId", alternateNames = {"storage_platform_setting_id"})
+    private String storage_platform_setting_id;
 
-    private String urlpaxossurlre;
+    @JSONField(name = "originalName", alternateNames = {"original_name"})
+    private String original_name;
 
-    private String urlqiniu;
+    @JSONField(name = "displayName", alternateNames = {"display_name"})
+    private String display_name;
 
+    @JSONField(name = "isDeleted", alternateNames = {"is_deleted"})
+    private Boolean is_deleted;
+
+    @JSONField(name = "deletedTime", alternateNames = {"deleted_time"})
+    private LocalDateTime deleted_time;
+
+    @JSONField(name = "lastAccessTime", alternateNames = {"last_access_time"})
+    private LocalDateTime last_access_time;
+
+    // ==================== 非数据库字段（操作用）====================
+    /** 是否已收藏（LEFT JOIN s_file_favorite 得出） */
+    @JSONField(name = "isFavorite", alternateNames = {"is_favorite"})
+    private Boolean is_favorite;
+
+    /** 批量操作时传入的文件ID列表 */
+    private List<String> fileIds;
+
+    /** 分页条件 */
+    private PageCondition pageCondition;
 }

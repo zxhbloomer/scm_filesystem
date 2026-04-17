@@ -2,20 +2,20 @@ package com.xinyirun.fs.security.config;
 
 
 import com.xinyirun.fs.common.constant.SystemConstant;
-import com.xinyirun.fs.core.service.sys.app.token.ISTokenService;
+import com.xinyirun.fs.core.service.fs.ISTokenManageService;
 import com.xinyirun.fs.security.code.ValidateCodeGenerator;
 import com.xinyirun.fs.security.code.img.ImageCodeGenerator;
 import com.xinyirun.fs.security.code.sms.DefaultSmsSender;
 import com.xinyirun.fs.security.code.sms.SmsCodeSender;
 import com.xinyirun.fs.security.handler.FsAuthenticationAccessDeniedHandler;
 import com.xinyirun.fs.security.handler.FsAuthenticationFailureHandler;
+import com.xinyirun.fs.security.handler.FsAuthenticationSuccessHandler;
 import com.xinyirun.fs.security.handler.FsLogoutHandler;
 import com.xinyirun.fs.security.properties.FsSecurityProperties;
 import com.xinyirun.fs.security.session.FsExpiredSessionStrategy;
 import com.xinyirun.fs.security.session.FsInvalidSessionStrategy;
-import com.xinyirun.fs.security.token.api.ResultExceptionTranslationFilter;
-import com.xinyirun.fs.security.token.api.TokenAuthenticationFilter;
-import com.xinyirun.fs.security.token.api.TokenAuthenticationProvider;
+import com.xinyirun.fs.security.token.open.BearerTokenAuthenticationFilter;
+import com.xinyirun.fs.security.token.open.BearerTokenAuthenticationProvider;
 import com.xinyirun.fs.security.xss.XssFilter;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,10 +39,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
-import org.springframework.security.web.access.ExceptionTranslationFilter;
 import org.springframework.security.web.access.channel.ChannelProcessingFilter;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.web.session.InvalidSessionStrategy;
 import com.xinyirun.fs.security.cors.CorsFilter;
 import org.springframework.security.config.core.GrantedAuthorityDefaults;
@@ -61,10 +62,16 @@ public class FsSecurityConfig {
     private FsAuthenticationFailureHandler fsAuthenticationFailureHandler;
 
     @Autowired
+    private FsAuthenticationSuccessHandler fsAuthenticationSuccessHandler;
+
+    @Autowired
     private FsSecurityProperties fsSecurityProperties;
 
     @Autowired
-    private ISTokenService tokenService;
+    private ISTokenManageService tokenManageService;
+
+    @Autowired
+    private com.xinyirun.fs.core.service.sys.user.FsUserDetailsService fsUserDetailsService;
 
     @Bean
     GrantedAuthorityDefaults grantedAuthorityDefaults() {
@@ -136,6 +143,7 @@ public class FsSecurityConfig {
         return web -> web.ignoring().requestMatchers(anonResourcesUrl);
     }
 
+
     /**
      * 表单登录安全链（Order 1，匹配 /api/v1/**）
      */
@@ -149,11 +157,13 @@ public class FsSecurityConfig {
             .securityMatcher("/api/v1/**")
             .exceptionHandling(ex -> ex.accessDeniedHandler(accessDeniedHandler()))
             .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
+            .userDetailsService(fsUserDetailsService)
             .formLogin(form -> form
                 .loginPage(fsSecurityProperties.getLoginUrl())
                 .usernameParameter("username")
                 .passwordParameter("password")
                 .loginProcessingUrl(fsSecurityProperties.getCode().getImage().getLoginProcessingUrl())
+                .successHandler(fsAuthenticationSuccessHandler)
                 .failureHandler(fsAuthenticationFailureHandler)
             )
             .sessionManagement(session -> session
@@ -172,7 +182,14 @@ public class FsSecurityConfig {
                     fsSecurityProperties.getLoginUrl(),
                     SystemConstant.FEBS_REGIST_URL,
                     fsSecurityProperties.getCode().getImage().getCreateUrl(),
-                    fsSecurityProperties.getCode().getSms().getCreateUrl()
+                    fsSecurityProperties.getCode().getSms().getCreateUrl(),
+                    // 分享页公开接口（无需登录）
+                    "/api/v1/fs/share/*/info",
+                    "/api/v1/fs/share/verify/code",
+                    "/api/v1/fs/share/*/items",
+                    "/api/v1/fs/share/*/download/*",
+                    // 预览接口凭 token 访问，无需登录
+                    "/api/v1/fs/preview/*"
                 ).permitAll()
                 .anyRequest().authenticated()
             )
@@ -182,24 +199,41 @@ public class FsSecurityConfig {
     }
 
     /**
-     * API Token 安全链（Order 2，匹配 /api/service/**）
+     * 前端静态资源 + SPA 路由安全链（Order 2，全部放行）
+     */
+    /**
+     * 对外开放 API 安全链（Order 2），匹配 /api/open/**，Bearer Token 认证
      */
     @Bean
     @Order(2)
-    public SecurityFilterChain apiTokenFilterChain(HttpSecurity http) throws Exception {
-        AuthenticationManager authenticationManager =
-                new ProviderManager(List.of(new TokenAuthenticationProvider(tokenService)));
+    public SecurityFilterChain openApiFilterChain(HttpSecurity http) throws Exception {
+        BearerTokenAuthenticationProvider bearerProvider =
+            new BearerTokenAuthenticationProvider(tokenManageService);
+        AuthenticationManager authManager = new ProviderManager(List.of(bearerProvider));
 
         http
-            .securityMatcher("/api/service/**")
+            .securityMatcher("/api/open/**", "/api/service/**")
             .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
-            .addFilterAfter(new TokenAuthenticationFilter(), BasicAuthenticationFilter.class)
-            .addFilterAfter(new ResultExceptionTranslationFilter(), ExceptionTranslationFilter.class)
-            .authenticationManager(authenticationManager)
+            .addFilterBefore(new BearerTokenAuthenticationFilter(authManager), BasicAuthenticationFilter.class)
+            .authenticationManager(authManager)
             .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-
         return http.build();
     }
+
+        @Bean
+    @Order(3)
+    public SecurityFilterChain staticResourceFilterChain(HttpSecurity http) throws Exception {
+        http
+            .securityMatcher("/", "/login", "/files/**", "/storage/**", "/transfer/**",
+                    "/settings/**", "/profile/**", "/share/**", "/favorites/**",
+                    "/token", "/token/**",
+                    "/assets/**", "/favicon.ico", "/favicon.svg", "/logo.svg",
+                    "/svg/**", "/css/**", "/js/**", "/fonts/**", "/img/**", "/index.html")
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+            .csrf(AbstractHttpConfigurer::disable);
+        return http.build();
+    }
+
 }

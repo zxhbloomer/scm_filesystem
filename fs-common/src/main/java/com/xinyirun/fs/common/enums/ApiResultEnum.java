@@ -14,6 +14,12 @@ public enum ApiResultEnum {
     APP_KEY_DATA_IS_NULL(105,"没有找到对应app_key的数据，app_key在数据库中不存在！"),
     AUTH_DATA_IS_NULL(106,"secret_key不正确！"),
 
+    TOKEN_MISSING(4010, "未提供令牌"),
+    TOKEN_INVALID(4011, "令牌无效或已禁用"),
+    TOKEN_EXPIRED(4012, "令牌已过期"),
+    TOKEN_IP_FORBIDDEN(4013, "IP不在白名单"),
+    TOKEN_QUOTA_EXCEEDED(4014, "调用次数已达上限"),
+    NO_AVAILABLE_STORAGE(4015, "无可用存储配置"),
 
     ;
 

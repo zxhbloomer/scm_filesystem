@@ -22,7 +22,6 @@
 
 # Maven
 target/
-pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
 pom.xml.next
@@ -57,3 +56,8 @@ claudedocs/
 nul
 *.backup
 *.bak
+
+# 前端 build 产物（由 mvn package 自动生成）
+fs-start/src/main/resources/static/
+fs-web/dist/
+fs-web/node_modules/

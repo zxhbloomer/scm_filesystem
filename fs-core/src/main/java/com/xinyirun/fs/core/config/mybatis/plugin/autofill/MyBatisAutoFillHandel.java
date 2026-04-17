@@ -23,6 +23,9 @@ public class MyBatisAutoFillHandel implements MetaObjectHandler {
         this.setFieldValByNameMy("c_time", LocalDateTime.now(), metaObject);
         this.setFieldValByNameMy("u_time", LocalDateTime.now(), metaObject);
         this.setFieldValByNameMy("dbversion", 0, metaObject);
+        // 时间戳类字段（访问记录、收藏等）
+        this.setFieldValByNameMy("access_time", LocalDateTime.now(), metaObject);
+        this.setFieldValByNameMy("favorite_time", LocalDateTime.now(), metaObject);
 
         this.setFieldValByNameMy("c_id", SecurityUtil.getLoginUser_id() < 0 ? null : SecurityUtil.getLoginUser_id(), metaObject);
         this.setFieldValByNameMy("u_id", SecurityUtil.getLoginUser_id() < 0 ? null : SecurityUtil.getLoginUser_id(), metaObject);

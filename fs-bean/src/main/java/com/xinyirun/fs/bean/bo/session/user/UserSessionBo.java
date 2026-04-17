@@ -3,7 +3,6 @@ package com.xinyirun.fs.bean.bo.session.user;
 import com.xinyirun.fs.bean.config.base.v1.SessionBaseBean;
 import com.xinyirun.fs.bean.entity.master.user.MUserEntity;
 import com.xinyirun.fs.bean.bo.sys.SysInfoBo;
-import com.xinyirun.fs.bean.bo.sys.app.SAppConfigBo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -34,9 +33,4 @@ public class UserSessionBo extends SessionBaseBean implements Serializable {
      * 系统参数
      */
     private SysInfoBo sys_Info;
-
-    /**
-     * app配置表
-     */
-    private SAppConfigBo appConfigBo;
 }

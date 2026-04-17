@@ -1,5 +1,7 @@
 package com.xinyirun.fs.framework.base.controller.v1;
 
+import com.xinyirun.fs.bean.bo.session.user.UserSessionBo;
+import com.xinyirun.fs.bean.utils.servlet.ServletUtil;
 import com.xinyirun.fs.common.constant.SystemConstant;
 import com.xinyirun.fs.common.properies.FsConfigProperies;
 import com.xinyirun.fs.common.utils.redis.RedisUtil;
@@ -12,7 +14,7 @@ import org.springframework.web.client.RestTemplate;
 
 /**
  * controller父类
- * 
+ *
  * @author zhangxh
  */
 @Slf4j
@@ -33,14 +35,18 @@ public class SystemBaseController {
     private Boolean developModel;
 
     /**
+     * 获取当前登录用户的 session 数据
+     */
+    public UserSessionBo getUserSession() {
+        return (UserSessionBo) ServletUtil.getUserSession();
+    }
+
+    /**
      * 判断是否正在上传文件
-     * @return
      */
     public Boolean isFileUploading() {
         String value = (String) redisUtil.get(SystemConstant.REDIS_LOCK.FILE_UPLOAD_KEY);
-
         if (StringUtil.isNotEmpty(value) && SystemConstant.REDIS_LOCK.WORKING.equals(value)) {
-            // 正在上传文件
             return true;
         } else {
             return false;

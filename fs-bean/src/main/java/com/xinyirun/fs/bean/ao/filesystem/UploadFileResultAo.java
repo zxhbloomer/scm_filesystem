@@ -3,6 +3,7 @@ package com.xinyirun.fs.bean.ao.filesystem;
 import lombok.Data;
 import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
+import com.alibaba.fastjson2.annotation.JSONField;
 
 import java.io.Serializable;
 
@@ -16,8 +17,9 @@ public class UploadFileResultAo implements Serializable {
     
     private static final long serialVersionUID = 8635445946763573047L;
     /**
-     * 文件ID
+     * 文件ID（JSON序列化为 fileId 保持向后兼容）
      */
+    @JSONField(name = "fileId")
     private String fileUuid;
     /**
      * 文件名
