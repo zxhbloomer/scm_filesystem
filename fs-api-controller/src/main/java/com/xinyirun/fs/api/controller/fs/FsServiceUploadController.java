@@ -82,9 +82,9 @@ public class FsServiceUploadController {
         if (originalName != null && originalName.contains(".")) {
             suffix = originalName.substring(originalName.lastIndexOf(".") + 1);
         }
-        String storedFileName = fileId + (suffix.isEmpty() ? "" : "." + suffix);
+        String storedFileName = originalName;
         String datePath = LocalDate.now().toString().replace("-", "/");
-        String objectKey = datePath + "/" + storedFileName;
+        String objectKey = datePath + "/" + fileId.substring(0, 8) + "/" + storedFileName;
 
         String platformIdentifier = storageSetting.getPlatform_identifier();
         String url;
@@ -137,7 +137,7 @@ public class FsServiceUploadController {
 
             } else {
                 // local — objectKey 是相对路径 datePath/storedFileName
-                Path storageDir = Paths.get(storageDataDir, datePath);
+                Path storageDir = Paths.get(storageDataDir, datePath, fileId.substring(0, 8));
                 Path finalFile  = storageDir.resolve(storedFileName);
                 Files.createDirectories(storageDir);
                 file.transferTo(finalFile.toFile());
