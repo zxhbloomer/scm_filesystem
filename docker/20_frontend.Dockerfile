@@ -1,23 +1,21 @@
 # ---- Build Stage ----
 FROM node:22-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@latest --activate
-
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY fs-web/package.json fs-web/package-lock.json ./
+RUN npm ci
 
 ARG VITE_API_BASE_URL
 
-COPY . .
-RUN pnpm build
+COPY fs-web/ .
+RUN npm run build
 
 # ---- Production Stage ----
 FROM nginx:stable-alpine
 
-COPY --from=builder /app/dist /usr/share/nginx/html
-COPY docker/nginx.conf /etc/nginx/nginx.conf.template
+COPY --from=builder /app/dist /usr/share/nginx/html/fs
+COPY fs-web/docker/nginx.conf /etc/nginx/nginx.conf.template
 
 ENV API_BASE_URL=
 

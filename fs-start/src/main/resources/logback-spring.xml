@@ -10,7 +10,7 @@
 
     <contextName>logback</contextName>
     <!-- name的值是变量的名称，value的值时变量定义的值。通过定义的值会被插入到logger上下文中。定义变量后，可以使“${}”来使用变量。 -->
-    <property name="log.path" value="${logPath}" />·
+    <property name="log.path" value="${logPath}" />
 
     <!-- 彩色日志 -->
     <!-- 彩色日志依赖的渲染类 -->
@@ -262,6 +262,16 @@
     <springProfile name="zlprod | prod">
         <root level="${logLevel}">
             <appender-ref ref="ASYNC_DEBUG_FILE" />
+            <appender-ref ref="ASYNC_INFO_FILE" />
+            <appender-ref ref="ASYNC_ERROR_FILE" />
+            <appender-ref ref="ASYNC_WARN_FILE" />
+        </root>
+    </springProfile>
+
+    <!-- Docker 环境：同时输出到控制台和文件，方便 docker logs 查看 -->
+    <springProfile name="docker">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE" />
             <appender-ref ref="ASYNC_INFO_FILE" />
             <appender-ref ref="ASYNC_ERROR_FILE" />
             <appender-ref ref="ASYNC_WARN_FILE" />

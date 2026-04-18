@@ -1,0 +1,184 @@
+#-----------------------tomcat设置---------------------------
+server:
+  port: 8089
+  servlet:
+    context-path: /fs
+    session:
+      cookie:
+        name: FS_SESSION
+      timeout: 1800
+  tomcat:
+    max-connections: 10000
+    accept-count: 1000
+    uri-encoding: UTF-8
+    threads:
+      max: 800
+      min-spare: 30
+    remoteip:
+      remote-ip-header: x-forwarded-for
+      protocol-header: x-forwarded-proto
+
+storage:
+  fsName: file
+  save_storage_type: LOCAL_DISK
+  backup_storage_type: NONE
+  alioss:
+    aliendpoint: oss-cn-shanghai.aliyuncs.com
+    aliaccesskeyid: ${ALI_ACCESS_KEY_ID:your-access-key-id}
+    aliaccesskeysecret: ${ALI_ACCESS_KEY_SECRET:your-access-key-secret}
+    alibucketname: wms-fs-oss
+    alibucketCustomDomain: oss.shyiyuanth.cn
+
+#-----------------------spring 设置---------------------------
+spring:
+  devtools:
+    restart:
+      enabled: false
+  data:
+    redis:
+      database: 14
+      host: host.docker.internal
+      commandtimeout: 3000
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          max-wait: -1
+          min-idle: 0
+      password: ''
+      port: 6379
+  session:
+    redis:
+      flush-mode: ON_SAVE
+      namespace: XINYIRUN_FS_SESSION_REDIS_KEY
+    store-type: redis
+  mvc:
+    dispatch-options-request: true
+    static-path-pattern: /static/**
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 1024MB
+      max-request-size: 1024MB
+  datasource:
+    dynamic:
+      p6spy: false
+      primary: master
+      strict: false
+      datasource:
+        master:
+          url: jdbc:mysql://host.docker.internal:3306/fs?tinyInt1isBit=true&useUnicode=true&characterEncoding=utf-8&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&zeroDateTimeBehavior=convertToNull&rewriteBatchedStatements=true
+          username: root
+          password: 123456
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          type: com.zaxxer.hikari.HikariDataSource
+          hikari:
+            minimum-idle: 5
+            idle-timeout: 180000
+            maximum-pool-size: 10
+            auto-commit: true
+            pool-name: FsHikariCP
+            max-lifetime: 1800000
+            connection-timeout: 30000
+            connection-test-query: SELECT 1
+  quartz:
+    job-store-type: jdbc
+    wait-for-jobs-to-complete-on-shutdown: true
+    overwrite-existing-jobs: true
+    jdbc:
+      initialize-schema: never
+    properties:
+      org:
+        quartz:
+          scheduler:
+            instanceName: FsScheduler
+            instanceId: AUTO
+          jobStore:
+            class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+            driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+            useProperties: false
+            tablePrefix: QRTZ_
+            isClustered: true
+            clusterCheckinInterval: 15000
+            misfireThreshold: 12000
+          threadPool:
+            class: org.quartz.simpl.SimpleThreadPool
+            threadCount: 20
+            threadPriority: 5
+
+#-----------------------RestTemplateConfiguration---------
+RestTemplate-ConnectTimeout: 150000
+RestTemplate-ReadTimeout: 150000
+
+#-----------------------日志设置---------------------------
+log:
+  path: /app/logs
+  logLevel: INFO
+
+#-----------------------mybatis-plus 设置---------
+mybatis-plus:
+  configuration:
+    jdbc-type-for-null: 'NULL'
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+    map-underscore-to-camel-case: false
+    call-setters-on-nulls: true
+  global-config:
+    db-config:
+      id-type: AUTO
+      insert-strategy: ALWAYS
+      update-strategy: ALWAYS
+  mapper-locations: 'classpath*:**/*Mapper.xml'
+  type-handlers-package: com.xinyirun.fs.core.config.mybatis.typehandlers
+
+#-----------------------fs Configuration---------
+fs:
+  config:
+    log-print: false
+    log-save-db: false
+    sys-log: false
+    operate-log: false
+    operate-log-all: false
+    simple-model: true
+    redis-cache-expired-min: 30
+  security:
+    anon-resources-url: /,/index.html,/login,/s/**,/assets/**,/favicon.ico,/favicon.svg,/logo.svg,/svg/**,/fi/**,/css/**,/js/**,/fonts/**,/img/**,/api/v1/imagecode,/api/v1/sms/code,/api/v1/signup/mobile,/monitoring/**,/monitoring,/actuator/monitoring,/actuator/monitoring/**
+    code:
+      image:
+        create-url: /api/v1/captcha/captchaImage
+        expire-in: 60
+        height: 36
+        length: 4
+        login-processing-url: /api/v1/user/token/get
+        url:
+        width: 148
+        captcha-type: math
+      sms:
+        create-url: /api/v1/sms/code/check
+        expire-in: 300
+        length: 4
+        login-processing-url: /mobile/login
+        url: /api/v1/sms/code/check
+        api-uri: http://222.73.117.158/msg/HttpBatchSendSM
+        account: VIP-yrgyl8
+        pswd: Tch922973
+    create-new-session: false
+    develop-model: true
+    index-url: /index
+    login-url: /login
+    logout-url: /api/v1/logout
+    remember-me-timeout: 3600
+    session:
+      maximum-sessions: 1
+  url:
+    base-url: http://localhost:8089/fs/files
+    internal-base-url: http://localhost:8089/fs/files
+    temp_dir: /app/temp_data
+    temp_uri: temp_data
+    apk_dir: /app/data/apk
+    data_dir: /app/data
+    delete_dir: /app/waitdelete
+  chunk:
+    temp-dir: /app/chunks-temp
+  storage:
+    data-dir: /app/fs-data

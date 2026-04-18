@@ -7,6 +7,10 @@
 
 # Log file
 *.log
+logPath_IS_UNDEFINED/
+docker/fs-data/
+docker/logs/
+docker/chunks-temp/
 
 # BlueJ files
 *.ctxt

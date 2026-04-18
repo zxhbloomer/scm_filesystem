@@ -1,0 +1,40 @@
+name: scm
+
+services:
+  fs-backend:
+    build:
+      context: ..
+      dockerfile: docker/10_backend.Dockerfile
+    container_name: scm-fs-backend
+    ports:
+      - "8089:8089"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    volumes:
+      - ./logs:/app/logs
+      - ./chunks-temp:/app/chunks-temp
+      - ./fs-data:/app/fs-data
+    networks:
+      - fs-net
+    restart: unless-stopped
+
+  fs-frontend:
+    build:
+      context: ..
+      dockerfile: docker/20_frontend.Dockerfile
+      args:
+        VITE_API_BASE_URL: ""
+    container_name: scm-fs-frontend
+    ports:
+      - "80:80"
+    environment:
+      - API_BASE_URL=http://fs-backend:8089
+    depends_on:
+      - fs-backend
+    networks:
+      - fs-net
+    restart: unless-stopped
+
+networks:
+  fs-net:
+    driver: bridge
